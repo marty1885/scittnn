@@ -9,7 +9,7 @@ class TTMLPRegressor:
         self.biases = []
         self.activations = []
         self.device = device
-        self.activation = scikit_model.activation
+        activation = scikit_model.activation
 
         for i, (weight, bias) in enumerate(zip(scikit_model.coefs_, scikit_model.intercepts_)):
             w = ttnn.from_torch(torch.tensor(weight), device=device, layout=ttnn.TILE_LAYOUT, dtype=ttnn.bfloat16)
@@ -18,19 +18,22 @@ class TTMLPRegressor:
             self.weights.append(w)
             self.biases.append(b)
 
+            self.activations.append(activation if i < len(scikit_model.coefs_) - 1 else 'identity')
+
     # Returns a ttnn tensor
     def forward(self, x):
         x = ttnn.from_torch(torch.tensor(x), device=self.device, layout=ttnn.TILE_LAYOUT, dtype=ttnn.bfloat16)
-        for w, b in zip(self.weights, self.biases):
+        for i, (w, b) in enumerate(zip(self.weights, self.biases)):
             x = ttnn.matmul(x, w) + b
 
-            if self.activation == 'identity':
+            activation = self.activations[i]
+            if activation == 'identity':
                 pass
-            elif self.activation == 'logistic':
+            elif activation == 'logistic':
                 x = ttnn.sigmoid(x)
-            elif self.activation == 'tanh':
+            elif activation == 'tanh':
                 x = ttnn.tanh(x)
-            elif self.activation == 'relu':
+            elif activation == 'relu':
                 x = ttnn.relu(x)
             else:
                 raise ValueError(f"Unsupported activation function: {self.activation}")

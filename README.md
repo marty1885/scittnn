@@ -41,6 +41,6 @@ python -m examples.mnist
 ```
 
 > [!NOTE]
-> Due to the hardware using BFlaot16 natively, numerial results will differ and may not be the best for regression tasks. Classification tasks are less affected.
+> Due to the hardware using BFlaot16 natively, numerial results will differ and may not be the best for very sensitive models. But classification accuracy should be similar.
 
 
